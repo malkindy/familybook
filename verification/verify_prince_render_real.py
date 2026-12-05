@@ -64,6 +64,11 @@ def main():
             output_path=str(
                 OUTPUT_PATH
             ),
+            output_intent_path=str(
+                Path(
+                    "resources/production/icc/PSOcoated_v3.icc"
+                ).resolve()
+            ),
             base_path=(
                 str(
                     OUTPUT_PATH.parent.resolve()
@@ -79,8 +84,10 @@ def main():
             )
         )
 
-        assert result.success is True
-        assert result.exit_code == 0
+        assert result.success is True, (
+            f"Prince rendering failed: {result.stderr}"
+        )
+        assert result.exit_code == 0, result.stderr
 
         pdf_path = Path(
             result.output_path

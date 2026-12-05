@@ -28,8 +28,12 @@ print-oriented family books.
 
 ## Installation
 
-Obtain the Family Book source repository and enter its
-root directory.
+Clone the Family Book source repository:
+
+```bash
+git clone https://github.com/malkindy/familybook.git
+cd familybook
+```
 
 Create an independent Python environment:
 
@@ -103,6 +107,33 @@ Open the application in your browser:
     http://127.0.0.1:5000
 
 Family Book is configured for local operation by default.
+
+### Trusted Local Network Access
+
+To enable access from another computer on a trusted local network:
+
+```bash
+export FAMILYBOOK_HOST=192.168.1.100
+export FAMILYBOOK_PORT=5000
+export FAMILYBOOK_TRUSTED_HOSTS=localhost,127.0.0.1,192.168.1.100
+python web/app.py
+```
+
+Replace 192.168.1.100 with your server's actual IP address.
+
+Open http://192.168.1.100:5000 in your browser.
+
+| Variable | Default | Purpose |
+|---|---|---|
+| FAMILYBOOK_HOST | 127.0.0.1 | Listening address |
+| FAMILYBOOK_PORT | 5000 | Listening port |
+| FAMILYBOOK_TRUSTED_HOSTS | 127.0.0.1,localhost | Permitted hosts |
+
+Remote access must be explicitly enabled.
+
+Family Book does not provide user authentication.
+Only enable network access on a trusted, access-controlled
+local network. Do not expose the application to the internet.
 
 The built-in Flask server is not intended for public
 internet deployment.
@@ -184,7 +215,7 @@ Family Book is designed for local, single-user operation.
 
 The application includes the following safeguards:
 
-- Localhost binding and trusted local hostnames.
+- Localhost binding by default and configurable trusted hosts.
 - Debug mode disabled by default.
 - Random session secret unless explicitly configured.
 - HTTP-only and SameSite Strict session cookies.
@@ -199,7 +230,7 @@ It can be changed through the environment variable
 `FAMILYBOOK_MAX_UPLOAD_BYTES`, expressed in bytes.
 
 Runtime genealogy and publication directories are created
-automatically and excluded from source distribution.
+automatically and excluded from Git tracking.
 
 Family Book does not currently provide multi-user authentication,
 role-based authorization, comprehensive token-based CSRF protection,

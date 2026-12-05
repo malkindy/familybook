@@ -55,9 +55,16 @@ if app.config["MAX_CONTENT_LENGTH"] <= 0:
 
 app.secret_key = os.environ.get("FAMILYBOOK_SECRET_KEY") or secrets.token_hex(32)
 app.config["TRUSTED_HOSTS"] = [
-    "127.0.0.1",
-    "localhost",
+    host.strip()
+    for host in os.environ.get(
+        "FAMILYBOOK_TRUSTED_HOSTS",
+        "127.0.0.1,localhost",
+    ).split(",")
+    if host.strip()
 ]
+
+if not app.config["TRUSTED_HOSTS"]:
+    raise ValueError("At least one trusted host is required")
 
 
 @app.before_request
@@ -141,7 +148,12 @@ def inject_current_project():
 
 if __name__ == "__main__":
     app.run(
-        host="127.0.0.1",
-        port=5000,
+        host=os.environ.get(
+            "FAMILYBOOK_HOST",
+            "127.0.0.1",
+        ),
+        port=int(
+            os.environ.get("FAMILYBOOK_PORT", "5000")
+        ),
         debug=False,
     )
