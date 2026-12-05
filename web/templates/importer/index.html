@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Import Workspace</h1>
+
+<p>
+Upload GEDCOM genealogy files and import them into the
+currently open Family Tree Book Publishing project.
+</p>
+
+<h2>Current Project</h2>
+
+<p>
+
+{% if current_project %}
+
+<strong>{{ current_project }}</strong>
+
+{% else %}
+
+<em>No project is currently open.</em>
+
+{% endif %}
+
+</p>
+
+<hr>
+
+<h2>Available Genealogy Files</h2>
+
+<form action="{{ url_for('importer.start') }}" method="post">
+
+   {% for file in genealogy_files %}
+
+    <p>
+
+        <input
+            type="radio"
+            id="{{ loop.index }}"
+            name="genealogy"
+            value="{{ file.name }}">
+
+        <label for="{{ loop.index }}">
+            {{ file.name }}
+        </label>
+
+        <button
+            type="submit"
+            formaction="{{ url_for('importer.delete') }}"
+            formmethod="post"
+            name="genealogy"
+            value="{{ file.name }}"
+            onclick="return confirm('Delete {{ file.name }}?');">
+            Delete
+        </button>
+
+    </p>
+
+{% else %}
+
+    <p><em>No genealogy files available.</em></p>
+
+{% endfor %}
+
+    <p>
+        <button type="submit">
+            Import
+        </button>
+    </p>
+
+</form>
+
+<hr>
+
+<h2>Upload Genealogy File</h2>
+
+<p>
+Select a GEDCOM (.ged) file from your computer and add it
+to the current project.
+</p>
+
+<form
+    action="{{ url_for('importer.upload') }}"
+    method="post"
+    enctype="multipart/form-data"
+>
+
+    <p>
+
+        <input
+            type="file"
+            name="genealogy"
+            accept=".ged">
+
+    </p>
+
+    <p>
+
+        <button type="submit">
+            Upload
+        </button>
+
+    </p>
+
+</form>
+{% if last_import_summary %}
+
+<hr>
+
+<h2>Last Import Summary</h2>
+
+<div class="import-summary">{{ last_import_summary }}</div>
+
+{% endif %}
+
+{% endblock %}

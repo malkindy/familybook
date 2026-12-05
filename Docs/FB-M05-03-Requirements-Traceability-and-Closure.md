@@ -1,0 +1,109 @@
+# FB-M05-03 — External Preflight Requirements Traceability and Closure
+
+**Status:** Working assessment — not a closure approval
+**Basis:** `FB-M05-01-External-Preflight-Requirements-and-Evidence-Contract.md`, repository snapshot `historical development source snapshot`, and operator-reported verification of commit `ff1ebc2` (2026-10-22). The snapshot predates this commit; FB-M05-06 code and test outcomes are recorded from the subsequent Git workflow.
+**Scope:** EP-001–EP-039; no implementation or schema modifications.
+
+## 1. Assessment rules
+
+- **Verified (tested path):** implementation and a named verification cover the identified path; not necessarily every edge case.
+- **Partial:** implemented or tested in part, with material acceptance gaps.
+- **Not demonstrated:** repository review and reported tests do not establish compliance; this is not proof of absence.
+- **Not applicable to manual import; outstanding for execution:** execution-specific requirements remain mandatory if an automated provider executor is delivered.
+- Verification filenames below identify relevant evidence to inspect/run, **not claims that tests were executed during preparation of this document**.
+- A provider PDF/X-4 `PASS` is not an authoritative Family Book compliance `PASS` or production approval.
+
+## 1.1 Approved provenance change (2026-10-21)
+
+EP-010–EP-014 now specify an operator-attested manual Acrobat workflow, not cryptographic proof of the PDF bytes or profile definition used during historical execution. The managed artifact digest and original report digest remain important integrity checks. A provider `PASS` remains separate from Family Book compliance and final approval. This is a specification revision, not a claim that every acceptance test has passed.
+
+## 1.2 FB-M05-06 checkpoint (2026-10-22)
+
+Commit `ff1ebc2` (`FB-M05-06 Implement manual preflight duplicate-submission safeguard`) was fast-forward merged and pushed to `main`. The operator reported the following executed checks:
+
+- `python verification/verify_m05_06_duplicate_submission.py` — **PASS** (one-shot tokens, concurrency, intentional re-import, interruption).
+- `python verification/verify_m05_02_acrobat_dashboard_upload.py` — **PASS** (Dashboard upload, confirmation, findings wiring).
+- `git diff --check` — clean before commit.
+
+These results establish tested paths, not comprehensive crash recovery or full end-to-end Acrobat PASS/FAIL acceptance. The report-based parser/import-service regressions remain **pending** because a suitable FAIL report has not been identified; the available reports both state “No problems found.” No requirement is declared fully closed solely by this checkpoint.
+
+## 1.3 FB-M05-07 checkpoint (2026-10-23)
+
+Operator-reported commit `1393832` (`FB-M05-07 Verify registered PDF integrity before Acrobat report import`) was created on branch `fb-m05-07-artifact-integrity`; a merge to `main` is **not** established by this checkpoint. The operator reported the following executed checks:
+
+- `python verification/verify_m05_07_registered_artifact_integrity.py` — **PASS** (12 scenarios, including digest/size/header mismatches, missing artifact, unsafe references, and symlinks at file and parent-directory levels).
+- `python verification/verify_m05_02_acrobat_import_service.py [historical PASS report — not distributed] [historical FAIL report — not distributed]` — **PASS** (Acrobat PASS/FAIL report import, findings, retained evidence recovery, and operator confirmation; the FAIL report has seven findings).
+- `git status --short --branch` after commit showed only the untracked local test report `[historical FAIL report — not distributed]`.
+
+The import path now checks the registered managed PDF against its recorded SHA-256 and file size **before retaining external report evidence**. This provides tested EP-010 enforcement on that path; it does **not** prove which PDF Acrobat examined, establish profile equivalence, authorize compliance PASS, or approve production. Other EP-010 use paths and EP-011–EP-014 acceptance remain subject to separate review.
+
+## 2. Requirement-by-requirement traceability
+
+| ID | Approved requirement (summary) | Assessment | Evidence / gap | Relevant repository location |
+|---|---|---|---|---|
+| EP-001 | Each intentional external preflight run produce its own distinct historical execution record associated with a registered… | Partial | Run creation implemented; check every intentional execution and uniqueness under concurrency. | `verify_m05_01_create_preflight_run.py` |
+| EP-002 | Finalized execution records be immutable; retries NOT overwrite them. | Partial | Terminal transition safeguards exist; comprehensive immutability after finalization not demonstrated. | `verify_m05_01_preflight_lifecycle.py` |
+| EP-003 | Persisted executions transition through PENDING, RUNNING, then exactly one terminal execution status: COMPLETED or FAILED;… | Partial | Lifecycle transitions verified for ordinary paths; unsupported classification not fully demonstrated. | `verify_m05_01_transition_preflight_run.py` |
+| EP-004 | Execution status be independent of compliance outcome: PASS, FAIL, or NOT_EVALUATED. | Partial | Execution outcome separated conceptually; authoritative compliance evaluation not implemented for imported Acrobat report. | `acrobat_preflight_import_service.py` |
+| EP-005 | Manual upload submission identifier prevents replay creating duplicate runs; intentional new submissions may reuse report bytes. | Verified (tested path) | Commit `ff1ebc2`: one-shot submission token and duplicate-replay test PASS; broader end-to-end acceptance pending. | `manual_preflight_submission.py`; `verify_m05_06_duplicate_submission.py` |
+| EP-006 | Intentional re-import creates independent run and evidence history. | Partial | New-submission re-import test PASS in `ff1ebc2`; complete persisted report/run history acceptance remains pending. | `verify_m05_06_duplicate_submission.py`; `acrobat_preflight_evidence_storage.py` |
+| EP-007 | Concurrent manual imports preserve evidence isolation and avoid false completion. | Partial | Concurrent same-token submission test PASS in `ff1ebc2`; independent concurrent imports and database/finalization acceptance remain pending. | `verify_m05_06_duplicate_submission.py`; `acrobat_preflight_evidence_storage.py` |
+| EP-008 | Automated-provider timeout handling excluded from current manual-import scope. | Not applicable to manual import | Acrobat executes outside Family Book; revisit only if automated provider execution is introduced. | `—` |
+| EP-009 | Interrupted manual imports cannot be represented as successful; evidence and unfinished records remain reconcilable. | Partial | Interrupted-submission replay test PASS in `ff1ebc2`; durable reconciliation of interrupted records/evidence remains unverified. | `verify_m05_06_duplicate_submission.py`; `acrobat_preflight_import_service.py` |
+| EP-010 | Retain and verify the managed registered artifact SHA-256 when preparing evidence for use; no claim of pre-Acrobat verification. | Verified (tested import path); broader use paths pending | Commit `1393832`: registered managed PDF size and SHA-256 verified before Acrobat report retention; 12 integrity regression scenarios and Acrobat import integration PASS (operator-reported 2026-10-23). No proof of what Acrobat examined. | `registered_artifact_integrity.py`; `acrobat_preflight_import_service.py`; `verify_m05_07_registered_artifact_integrity.py`; `verify_m05_02_acrobat_import_service.py` |
+| EP-011 | Require explicit operator-attested association to registered artifact; disclose lack of independent execution proof; reject known mismatch. | Verified (agreed operator-attestation workflow; browser acceptance PASS) | Commits `5e9c33c` and `1268163`: known wrong-document rejection, Acrobat/registered filename comparison, additional mismatch confirmation, written explanation, and retained JSON attestation evidence. Operator-reported `verify_m05_02_acrobat_import_service.py` PASS after both increments (2026-10-26). No independent proof of the PDF examined by Acrobat; dashboard presentation, negative-path rejection, successful attested import, and retained JSON evidence were verified in the operator-led browser acceptance on 2026-11-12. This does not independently prove which PDF Acrobat examined. | `acrobat_preflight_import_service.py`; `acrobat_preflight_evidence_storage.py`; `verify_m05_02_acrobat_import_service.py`; `verify_m05_02_acrobat_dashboard_upload.py`; `verify_m05_02_acrobat_failed_dashboard.py`; `FB-M05-08-Provenance-Design.md` |
+| EP-012 | Preserve provider-reported profile name and available provider/version details; no profile fingerprint required for manual imports. | Verified (tested manual-import PASS/FAIL paths) | Commit `f2cbcd3`: real Acrobat PASS and FAIL report metadata compared against persisted preflight-run history for provider identity, available Acrobat version, and reported profile. Operator-reported `verify_m05_02_acrobat_import_service.py` PASS (2026-11-12). Provider-reported metadata is retained, not independently authenticated; no profile fingerprint is required for manual imports. | `acrobat_preflight_import_service.py`; `verify_m05_02_acrobat_import_service.py`; `verify_m05_01_list_artifact_preflight_runs.py` |
+| EP-013 | Preserve declared profile and disclose known mismatch against configured `PREFLIGHT_PROFILE_REFERENCE`; no cryptographic profile proof. | Verified (tested manual-import comparison and dashboard disclosure) | Commits `e8951de`, `86df7cf`, `56fe3eb`, `f6605bb`: configured and Acrobat-reported profile names retained with import-time comparison evidence. Operator-reported import-service regression PASS for MATCH, MISMATCH, and NOT_CONFIGURED; dashboard rendering regression PASS for MATCH and MISMATCH with warning shown only for mismatch (2026-11-19). Live Acrobat PASS import Run #3 displayed NOT_CONFIGURED on the dashboard (2026-11-15). NOT_REPORTED handling implemented; no independent proof of profile equivalence or provider execution. | `acrobat_preflight_import_service.py`; `acrobat_preflight_evidence_storage.py`; `verify_m05_02_acrobat_import_service.py`; `verify_m05_02_acrobat_dashboard_upload.py`; `web/templates/publication/index.html` |
+| EP-014 | Later artifact/profile changes must not rewrite historical identity, operator attestation, report or results. | Partial | Historical runs persisted; immutability under later changes requires testing. | `verify_m05_01_list_artifact_preflight_runs.py` |
+| EP-015 | Family Book retain the original provider-native report (e.g., XML, JSON, PDF) and its SHA-256 digest, associated with the execution. | Verified (tested path) | Original Acrobat report stored with SHA-256 and associated run in tested workflow. | `verify_m05_02_acrobat_evidence_storage.py` |
+| EP-016 | Parsed findings retain per-rule observation, affected page/object when available, original provider severity/message, and… | Partial | Parsed findings persisted; per-rule object provenance and unmapped observations need coverage. | `verify_m05_02_preflight_finding_persistence.py` |
+| EP-017 | Parsed findings be treated as derived from, not replacements for, the original report. | Verified (tested path) | Original report preserved separately from derived findings. | `verify_m05_02_acrobat_import_service.py` |
+| EP-018 | A missing, corrupt, or unverified required report NOT support authoritative compliance PASS. | Partial | Validation exists; authoritative PASS eligibility gate not demonstrated. | `verify_m05_02_acrobat_import_service.py` |
+| EP-019 | FAILED executions, including those classified UNSUPPORTED, preserve reasons and available partial diagnostics; partial evidence NOT… | Partial | Failed Acrobat findings tested; unsupported and partial-execution diagnostics need tests. | `verify_m05_02_acrobat_failed_dashboard.py` |
+| EP-020 | Family Book apply an explicit evidence-selection policy; it NOT automatically designate the latest execution as authoritative. | Not demonstrated | Explicit authoritative evidence selection policy not demonstrated. | `—` |
+| EP-021 | Only validated evidence matching the artifact and required profile is eligible for authoritative selection; otherwise compliance… | Not demonstrated | Identity/profile eligibility validation before selection not demonstrated. | `—` |
+| EP-022 | Family Book independently interpret the findings against its production requirements. | Not demonstrated | Independent Family Book evaluation of external provider findings not demonstrated. | `internal_evaluation_service.py` |
+| EP-023 | Final approval be separate from external preflight execution and compliance evaluation, and bind the exact artifact and supporting… | Not demonstrated | Approval binding to selected external evidence and artifact not demonstrated. | `—` |
+| EP-024 | Lifecycle, validation, retention, and compliance authority remain provider-independent; provider-specific behavior belongs in adapters. | Partial | Provider-specific Acrobat parser/import separated; full provider-neutral authority contract needs review. | `acrobat_preflight_report_parser.py` |
+| EP-025 | Initial delivery may implement one provider adapter without embedding that provider's semantics in the core contract. | Partial | Single Acrobat adapter exists; ensure provider semantics do not leak into core contracts. | `acrobat_preflight_import_service.py` |
+| EP-026 | External tools execute with restricted permissions, read-only PDF access, and per-execution isolated working directories. | Not applicable to manual import; outstanding for execution | No automated external provider launched in current Acrobat workflow. | `—` |
+| EP-027 | Network access be disabled unless required by an approved provider; executable paths and arguments be controlled and untrusted… | Not applicable to manual import; outstanding for execution | Automated provider command/network controls not exercised by manual import. | `—` |
+| EP-028 | CPU, memory, disk, and runtime limits protect the application; reports be validated before persistence. | Partial | Report validation tested; automated CPU/memory/disk/runtime limits not demonstrated. | `verify_m05_02_acrobat_evidence_storage.py` |
+| EP-029 | Temporary working files be cleaned up appropriately without deleting retained evidence; credentials NOT appear in logs or reports. | Partial | Managed storage cleanup exists; automated execution isolation and credential controls not verified. | `acrobat_preflight_evidence_storage.py` |
+| EP-030 | SQLite hold structured metadata, execution statuses, artifact/profile identities, report digests, and findings; original report… | Verified (tested path) | Run metadata, digest, findings in SQLite; native report in managed project storage. | `verify_m05_02_preflight_finding_persistence.py` |
+| EP-031 | Evidence files use managed references rather than arbitrary unrestricted paths. | Verified (tested path) | Managed report references used by Acrobat evidence storage. | `verify_m05_02_acrobat_evidence_storage.py` |
+| EP-032 | Database access use existing Persistence and Operations boundaries. | Partial | Finding persistence uses database boundaries; audit all service access paths for compliance. | `verify_m05_02_preflight_finding_persistence.py` |
+| EP-033 | Finalization NOT commit COMPLETED with missing or unverified required evidence; failed persistence leave recoverable,… | Partial | Atomic storage and failed persistence safeguards tested; full crash/finalization recovery not demonstrated. | `verify_m05_02_acrobat_import_service.py` |
+| EP-034 | Artifact deletion/replacement or subsequent executions NOT silently remove historical evidence. | Partial | Subsequent reports retained; artifact replacement/deletion retention protection not fully verified. | `acrobat_preflight_evidence_storage.py` |
+| EP-035 | Finalized records and evidence be retained by default; disposal be explicit, authorized, policy-controlled, and audited. | Partial | Retained by default; no authorized policy-controlled audited disposal mechanism. | `—` |
+| EP-036 | Evidence supporting active approvals or applicable retention obligations NOT be disposed of. | Not demonstrated | Approval and retention dependency checks for disposal not implemented/verified. | `—` |
+| EP-037 | Disposal preserve an immutable audit record of what, when, why, and authorizing actor; it NOT convert historical FAIL to PASS. | Not demonstrated | Immutable disposal audit not implemented/verified; disposal must remain disabled. | `—` |
+| EP-038 | When evidence has been disposed of, Family Book NOT represent the historical conclusion as currently independently verifiable. | Not demonstrated | No disposal state and independent-verifiability handling demonstrated. | `—` |
+| EP-039 | Retention periods and disposal authorization be configurable rather than hard-coded. | Not demonstrated | Configurable retention periods and disposal authorization not demonstrated. | `—` |
+
+## 3. Approved interim constraints
+
+1. **Manual Acrobat identity (revised 2026-10-21):** operator confirmation establishes a declared report-to-artifact association, not independent proof of what Acrobat examined. Registered artifact SHA-256, original report SHA-256, and reported profile name are retained. No Acrobat execution or `.kfp` fingerprint is required (EP-010–EP-014). A provider `PASS` does not automatically become Family Book compliance `PASS` or production approval (EP-020–EP-023).
+2. **Evidence retention:** keep original native reports and SHA-256 records. A new report or superseded artifact must not silently remove historical evidence (EP-015, EP-017, EP-034).
+3. **Disposal disabled:** no disposal feature may be enabled before policy, authorization, active-approval safeguards, audit, and independent-verifiability handling are implemented and verified (EP-035–EP-039).
+4. **Manual versus automated execution:** EP-008 automated-provider timeouts are outside the manual Acrobat import scope; EP-009 requires interrupted-import safety and explicit reconciliation. Automated provider controls must be designed separately if that capability is introduced (EP-026–EP-029).
+5. **Schema governance:** SG-01–SG-06 remain the controlling design baseline, subject to the separately documented, narrowly scoped findings-table exception in §16 of FB-M05-01. Further schema changes require explicit review.
+
+## 4. Outstanding acceptance work packages
+
+| Work package | Requirements | Closure evidence needed |
+|---|---|---|
+| Request identity and lifecycle resilience | EP-001–EP-009 | FB-M05-06 token replay/concurrency/interruption checks passed. Still assess terminal immutability, independent concurrent runs and interrupted-record reconciliation. Automated-provider timeout tests do not apply to manual import. |
+| Artifact/profile provenance | EP-010–EP-014 | FB-M05-07 registered artifact digest verification and Acrobat import integration PASS on tested path. EP-011 operator-attestation workflow verified through browser on 2026-11-12 (known wrong-document rejection without a new run; filename mismatch disclosure; missing-explanation rejection; accepted Run #2; retained original report and `.attestation.json`). Commits `5e9c33c`, `1268163`, `838ad6d`, `14a359e`; operator-reported dashboard upload and FAIL-report regression PASS. Review other EP-010 use paths and EP-014 immutable-history acceptance. EP-013 configured-profile comparison and mismatch disclosure verified on tested manual-import/dashboard paths (commits `e8951de`, `86df7cf`, `56fe3eb`, `f6605bb`; operator-reported regression PASS 2026-11-19; live Acrobat Run #3 NOT_CONFIGURED 2026-11-15). EP-012 provider/profile metadata preservation verified on tested manual-import PASS/FAIL paths (`f2cbcd3`). No execution/profile fingerprint requirement. |
+| Findings and authoritative evaluation | EP-016, EP-018–EP-023 | Complete provenance, evidence eligibility and explicit selection, independent evaluation, approval gate. |
+| Provider execution and security | EP-024–EP-029 | Provider-neutral adapter boundary and security/resource tests for any automated executor; report-input validation for manual import. |
+| Storage and recovery | EP-030–EP-034 | End-to-end persistence boundary audit, crash/recovery tests, historical retention across artifact changes. |
+| Disposal governance | EP-035–EP-039 | Authorized configurable policy, active-approval protections, immutable audit, disposed-evidence visibility; until then no disposal. |
+
+## 5. Closure decision
+
+**FB-M05 is NOT approved for closure.** This document is a traceability baseline, not evidence of completed acceptance. Close a requirement only after the relevant verification is executed and its result, code revision, and date are recorded. An explicit design decision is required for any requirement deferred from M05; deferral is not the same as satisfaction.
+
+## 6. Next controlled action
+
+FB-M05-06 and FB-M05-07 implementation checkpoints and operator-reported targeted verification are recorded above. A genuine FAIL Acrobat report (`[historical FAIL report — not distributed]`) was used for the successful FB-M05-07 import-service regression, but the earlier parser fixture that expects a different FAIL report document name still requires reconciliation. Next, assess remaining EP-010 use paths and EP-014 immutable-history requirements; EP-013 profile comparison and dashboard mismatch disclosure passed targeted verification on 2026-11-19; EP-012 manual-import metadata preservation verification passed on 2026-11-12; EP-011 operator-attestation browser acceptance was completed on 2026-11-12. Keep EP-020–EP-023 and EP-035–EP-039 open until separately implemented, verified, or explicitly assigned to a later milestone by design decision.

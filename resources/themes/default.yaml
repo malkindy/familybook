@@ -1,0 +1,440 @@
+metadata:
+  name: default
+  description: Default Family Book theme
+  version: "1.0"
+  author: Family Book
+  creation_date: "2026-08-19"
+  family_book_version: "1.0"
+
+assets:
+  fonts:
+    primary: "Scheherazade New"
+    secondary: "Scheherazade New"
+    monospace: "Scheherazade New"
+
+  symbols:
+    birth: "birth"
+    death: "death"
+
+  images:
+    background: "cover-background.png"
+    back_background: "back-cover-background.png"
+    watermark: null
+    publisher_logo: null
+    family_crest: null
+
+page:
+  physical_dimensions:
+    width: 210
+    height: 297
+    orientation: "landscape"
+
+  margins:
+    top: 10
+    bottom: 10
+    inside: 15
+    outside: 10
+
+  regions:
+    header:
+      height: 10
+      padding: 3
+
+    content:
+      padding: 3
+
+    footer:
+      height: 8
+      padding: 2
+
+  background:
+    background_color: "#FFFFFF"
+    background_image: null
+
+  border:
+    visible: false
+    width: 0.5
+    style: "solid"
+    color: "#000000"
+    corner_radius: 0
+
+chart:
+  background:
+    background_color: "#FFFFFF"
+    background_image: null
+
+  spacing:
+    margin:
+      top: 1
+      bottom: 1
+      left: 1
+      right: 3
+
+    padding:
+      top: 1
+      bottom: 1
+      left: 2
+      right: 5
+
+    layout:
+      sibling_gap: 8
+      generation_gap: 15
+      spouse_gap: 12
+      child_row_gap: 10
+      child_row_routing_corridor: 5
+      family_gap: 12
+
+  border:
+    visible: true
+    width: 0.75
+    style: "solid"
+    color: "#555555"
+    corner_radius: 3
+
+  title:
+    visible: true
+    position: "above"
+    typography:
+      font: "Scheherazade New"
+      size: 16
+      weight: "bold"
+      color: "#222222"
+    alignment: "center"
+    spacing:
+      top_margin: 4
+      bottom_margin: 8
+
+person_box:
+  presentation_variants:
+
+    default:
+      fill:
+        background_color: "#FFFFFF"
+
+      border:
+        visible: true
+        width: 0.75
+        style: "solid"
+        color: "#444444"
+        corner_radius: 3
+
+      name:
+        visible: true
+        typography:
+          font: "Scheherazade New"
+          size: 8.5
+          weight: "bold"
+          color: "#222222"
+        alignment: "center"
+        layout:
+          line_spacing: 1.15
+
+      birth:
+        visible: true
+
+      death:
+        visible: true
+
+      life:
+        typography:
+          font: "Scheherazade New"
+          size: 8
+          weight: "normal"
+          color: "#555555"
+        alignment: "center"
+        position: "bottom"
+
+      publication_number:
+        visible: true
+        position: "top_right"
+        typography:
+          font: "Scheherazade New"
+          size: 7
+          weight: "normal"
+          color: "#666666"
+
+    male:
+      fill:
+        background_color: "#EAF2F8"
+
+      border:
+        visible: true
+        width: 0.75
+        style: "solid"
+        color: "#2C5D7C"
+        corner_radius: 3
+
+      name:
+        visible: true
+        typography:
+          font: "Scheherazade New"
+          size: 8.5
+          weight: "bold"
+          color: "#222222"
+        alignment: "center"
+        layout:
+          line_spacing: 1.15
+
+      birth:
+        visible: true
+
+      death:
+        visible: true
+
+      life:
+        typography:
+          font: "Scheherazade New"
+          size: 8
+          weight: "normal"
+          color: "#555555"
+        alignment: "center"
+        position: "bottom"
+
+      publication_number:
+        visible: true
+        position: "top_right"
+        typography:
+          font: "Scheherazade New"
+          size: 7
+          weight: "normal"
+          color: "#666666"
+
+    female:
+      fill:
+        background_color: "#F8EEF3"
+
+      border:
+        visible: true
+        width: 0.75
+        style: "solid"
+        color: "#7C405A"
+        corner_radius: 3
+
+      name:
+        visible: true
+        typography:
+          font: "Scheherazade New"
+          size: 8.5
+          weight: "bold"
+          color: "#222222"
+        alignment: "center"
+        layout:
+          line_spacing: 1.15
+
+      birth:
+        visible: true
+
+      death:
+        visible: true
+
+      life:
+        typography:
+          font: "Scheherazade New"
+          size: 8
+          weight: "normal"
+          color: "#555555"
+        alignment: "center"
+        position: "bottom"
+
+      publication_number:
+        visible: true
+        position: "top_right"
+        typography:
+          font: "Scheherazade New"
+          size: 7
+          weight: "normal"
+          color: "#666666"
+
+  geometry:
+    width: 34
+    height: 21
+
+  interior_layout:
+    padding:
+      top: 2
+      bottom: 2
+      left: 2
+      right: 2
+
+relationship_lines:
+  relationship_types:
+    parent_child: {}
+    spouse: {}
+
+  parent_child:
+    width: 0.75
+    style: "solid"
+    color: "#0066CC"
+
+  spouse:
+    width: 0.75
+    style: "solid"
+    color: "#CC0000"
+
+publication:
+  cover:
+    background:
+      background_color: "#FFFFFF"
+      background_image: "background"
+
+    border:
+      visible: false
+      width: 1
+      style: "solid"
+      color: "#333333"
+
+    title:
+      visible: true
+      font: "Scheherazade New"
+      size: 28
+      weight: "bold"
+      color: "#222222"
+      alignment: "center"
+
+    subtitle:
+      visible: true
+      font: "Scheherazade New"
+      size: 16
+      weight: "normal"
+      color: "#555555"
+      alignment: "center"
+
+    back:
+      background:
+        background_color: "#FFFFFF"
+        background_image: "back_background"
+
+      border:
+        visible: false
+        width: 1
+        style: "solid"
+        color: "#333333"
+
+      text:
+        visible: true
+        font: "Scheherazade New"
+        size: 16
+        weight: "normal"
+        color: "#555555"
+        alignment: "center"
+
+  text_sections:
+    heading:
+      font: "Scheherazade New"
+      size: 18
+      weight: "bold"
+      color: "#222222"
+      alignment: "right"
+
+    body:
+      font: "Scheherazade New"
+      size: 14
+      weight: "normal"
+      color: "#222222"
+      alignment: "right"
+      line_spacing: 1.5
+
+    spacing:
+      paragraph_spacing: 6
+      section_top_margin: 4
+      section_bottom_margin: 4
+
+  footer:
+    visible: true
+
+    border:
+      visible: false
+      width: 0.5
+      style: "solid"
+      color: "#BBBBBB"
+
+    background:
+      background_color: "#FFFFFF"
+
+    typography:
+      font: "Scheherazade New"
+      size: 8
+      weight: "normal"
+      color: "#555555"
+
+    alignment: "center"
+
+  references:
+    column_count: 1
+    entry_spacing: 3
+
+  page_numbers:
+    visible: true
+    position: "footer"
+    alignment: "center"
+
+    typography:
+      font: "Scheherazade New"
+      size: 8
+      weight: "normal"
+      color: "#555555"
+
+  table_of_contents:
+    visible: true
+
+    heading:
+      font: "Scheherazade New"
+      size: 18
+      weight: "bold"
+      color: "#222222"
+      alignment: "left"
+
+    entry:
+      font: "Scheherazade New"
+      size: 11
+      weight: "normal"
+      color: "#222222"
+
+    page_number:
+      font: "Scheherazade New"
+      size: 10
+      weight: "normal"
+      color: "#555555"
+
+    leader_dots:
+      visible: true
+
+    spacing:
+      entry_spacing: 5
+
+index:
+  presentation:
+    visible: true
+
+    heading:
+      font: "Scheherazade New"
+      size: 18
+      weight: "bold"
+      color: "#222222"
+      alignment: "left"
+
+    entry:
+      font: "Scheherazade New"
+      size: 10
+      weight: "normal"
+      color: "#222222"
+
+    publication_number:
+      visible: true
+      font: "Scheherazade New"
+      size: 9
+      weight: "normal"
+      color: "#444444"
+
+    page_number:
+      font: "Scheherazade New"
+      size: 9
+      weight: "normal"
+      color: "#555555"
+
+    leader_dots:
+      visible: true
+
+    layout:
+      columns: 3
+      entry_spacing: 0

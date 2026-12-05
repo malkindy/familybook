@@ -1,0 +1,720 @@
+{% extends "base.html" %}
+
+{% block main_class %}tree-main{% endblock %}
+
+{% block content %}
+
+<div class="tree-workspace">
+
+    <div class="tree-workspace-header">
+
+        <h2>Tree Workspace</h2>
+
+        {% if current_project %}
+        <p>
+            Project:
+            <strong>{{ current_project }}</strong>
+        </p>
+        {% endif %}
+
+        <div class="tree-workspace-tabs">
+
+            <button
+                type="button"
+                class="tree-tab active"
+                data-tree-tab="analysis"
+            >
+                Analysis
+            </button>
+
+            <button
+                type="button"
+                class="tree-tab"
+                data-tree-tab="layout"
+            >
+                Layout Preview
+            </button>
+
+            <button
+                type="button"
+                class="tree-tab"
+                data-tree-tab="pdf"
+            >
+                PDF Preview
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <div
+        id="tree-analysis-panel"
+        class="tree-workspace-panel active"
+    >
+
+        {% if current_project %}
+
+            {% if tree_analysis %}
+
+            <h3>Tree Structure Summary</h3>
+
+            <p>
+                Persons:
+                <strong>{{ tree_analysis.person_count }}</strong>
+            </p>
+
+            <p>
+                Families:
+                <strong>{{ tree_analysis.family_count }}</strong>
+            </p>
+
+            <p>
+                Branches:
+                <strong>{{ tree_analysis.branch_count }}</strong>
+            </p>
+
+            {% for branch in tree_analysis.branches %}
+
+            <hr>
+
+            <h4>
+                Branch {{ branch.number }}
+            </h4>
+
+            <p>
+                Persons:
+                <strong>{{ branch.person_count }}</strong>
+            </p>
+
+            <p>
+                Families:
+                <strong>{{ branch.family_count }}</strong>
+            </p>
+
+            <p>
+                Root Family:
+                <strong>
+                    {{ branch.root_father_name or "Unknown" }}
+                    &times;
+                    {{ branch.root_mother_name or "Unknown" }}
+                </strong>
+            </p>
+
+            <p>
+                Generations:
+                <strong>
+                    {{ branch.minimum_generation }}
+                    to
+                    {{ branch.maximum_generation }}
+                </strong>
+            </p>
+
+            <p>
+                Person Occurrences:
+                <strong>
+                    {{ branch.person_occurrence_count }}
+                </strong>
+            </p>
+
+            <p>
+                Family Occurrences:
+                <strong>
+                    {{ branch.family_occurrence_count }}
+                </strong>
+            </p>
+
+            {% endfor %}
+
+            <form
+                method="post"
+                action="/trees/analyze"
+            >
+                <button type="submit">
+                    Analyze Again
+                </button>
+            </form>
+
+            {% else %}
+
+            <p>
+                Tree structure has not been analyzed
+                in this workspace.
+            </p>
+
+            <form
+                method="post"
+                action="/trees/analyze"
+            >
+                <button type="submit">
+                    Analyze Tree
+                </button>
+            </form>
+
+            {% endif %}
+
+        {% else %}
+
+        <p>
+            No project is currently open.
+        </p>
+
+        {% endif %}
+
+        {% if current_project %}
+
+        <hr>
+
+        <div class="layout-analysis-summary">
+
+            <h3>Layout Analysis</h3>
+
+            {% if layout_analysis %}
+
+            <h4>Current Geometry</h4>
+
+            <p>
+                Chart Area:
+                <strong>
+                    {{ layout_analysis.geometry.chart_width }}
+                    ×
+                    {{ layout_analysis.geometry.chart_height }}
+                    mm
+                </strong>
+            </p>
+
+            <p>
+                Person Box:
+                <strong>
+                    {{ layout_analysis.geometry.box_width }}
+                    ×
+                    {{ layout_analysis.geometry.box_height }}
+                    mm
+                </strong>
+            </p>
+
+            <p>
+                Family Gap:
+                <strong>
+                    {{ layout_analysis.geometry.family_gap }}
+                    mm
+                </strong>
+            </p>
+
+
+            <h4>Family Structure</h4>
+
+            <p>
+                Families:
+                <strong>
+                    {{ layout_analysis.family_structure.total_families }}
+                </strong>
+            </p>
+
+            <p>
+                Families without children:
+                <strong>
+                    {{ layout_analysis.family_structure.families_without_children }}
+                </strong>
+            </p>
+
+            <p>
+                Families with children:
+                <strong>
+                    {{ layout_analysis.family_structure.families_with_children }}
+                </strong>
+            </p>
+
+            <p>
+                Mean children per Family:
+                <strong>
+                    {{ "%.2f"|format(
+                        layout_analysis.family_structure.mean_children
+                    ) }}
+                </strong>
+            </p>
+
+            <p>
+                Maximum children:
+                <strong>
+                    {{ layout_analysis.family_structure.maximum_children }}
+                </strong>
+            </p>
+
+
+            <h4>Family Geometry</h4>
+
+            <p>
+                Child row capacity:
+                <strong>
+                    {{ layout_analysis.family_geometry.child_row_capacity }}
+                </strong>
+            </p>
+
+            <p>
+                Families fitting one Chart Chunk:
+                <strong>
+                    {{ layout_analysis.family_geometry.families_fitting }}
+                </strong>
+            </p>
+
+            <p>
+                Families requiring continuation:
+                <strong>
+                    {{ layout_analysis.family_geometry.families_not_fitting }}
+                </strong>
+            </p>
+
+
+            <h4>Current Packing</h4>
+
+            <p>
+                Chart Chunks:
+                <strong>
+                    {{ layout_analysis.packing.chart_chunks }}
+                </strong>
+            </p>
+
+            <p>
+                Single-Family Chunks:
+                <strong>
+                    {{ layout_analysis.packing.single_family_chunks }}
+                </strong>
+            </p>
+
+            <p>
+                Multi-Family Chunks:
+                <strong>
+                    {{ layout_analysis.packing.multi_family_chunks }}
+                </strong>
+            </p>
+
+            <p>
+                Mean Families per Chunk:
+                <strong>
+                    {{ "%.2f"|format(
+                        layout_analysis.packing.mean_families_per_chunk
+                    ) }}
+                </strong>
+            </p>
+
+            <p>
+                Total physical rows:
+                <strong>
+                    {{ layout_analysis.packing.total_rows }}
+                </strong>
+            </p>
+
+            <p>
+                Mean unused horizontal space:
+                <strong>
+                    {{ "%.2f"|format(
+                        layout_analysis.packing.mean_remaining_width
+                    ) }}
+                    mm
+                </strong>
+            </p>
+
+            <p>
+                Mean unused vertical space:
+                <strong>
+                    {{ "%.2f"|format(
+                        layout_analysis.packing.mean_remaining_height
+                    ) }}
+                    mm
+                </strong>
+            </p>
+
+
+            <h4>Oversized Families</h4>
+
+            {% if layout_analysis.oversized_families %}
+
+                {% for family in layout_analysis.oversized_families %}
+
+                <div class="layout-analysis-exception">
+
+                    <p>
+                        Family:
+                        <strong>
+                            {{ family.family_id }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Spouses:
+                        <strong>
+                            {{ family.spouse_1_name or "Unknown" }}
+                            &times;
+                            {{ family.spouse_2_name or "Unknown" }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Children:
+                        <strong>
+                            {{ family.child_count }}
+                        </strong>
+                    </p>
+
+                    <p>
+                        Required geometry:
+                        <strong>
+                            {{ family.required_width }}
+                            ×
+                            {{ family.required_height }}
+                            mm
+                        </strong>
+                    </p>
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+            <p>
+                No oversized Families under the current geometry.
+            </p>
+
+            {% endif %}
+
+
+            {% if layout_analysis.scenario_results %}
+
+            <h4>Scenario Results</h4>
+
+                {% for scenario in layout_analysis.scenario_results %}
+
+                <p>
+                    {{ scenario.scenario_name }}:
+                    <strong>
+                        {{ scenario.chart_chunks }}
+                        Chart Chunks
+                    </strong>
+                    —
+                    {{ "%.2f"|format(
+                        scenario.mean_families_per_chunk
+                    ) }}
+                    Families / Chunk
+                </p>
+
+                {% endfor %}
+
+            {% endif %}
+
+
+            <form
+                method="post"
+                action="/trees/analyze-layout"
+            >
+                <button type="submit">
+                    Analyze Layout Again
+                </button>
+            </form>
+
+            {% else %}
+
+            <p>
+                Layout geometry and packing have not yet
+                been analyzed for this project.
+            </p>
+
+            <form
+                method="post"
+                action="/trees/analyze-layout"
+            >
+                <button type="submit">
+                    Analyze Layout
+                </button>
+            </form>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <div
+        id="tree-layout-panel"
+        class="tree-workspace-panel"
+    >
+
+        {% if page_preview %}
+
+        <div class="layout-preview-workspace">
+
+            <div class="layout-preview-stage">
+
+                <div
+                    class="publication-page-preview"
+                    style="
+                        --page-width: {{ page_preview.width }};
+                        --page-height: {{ page_preview.height }};
+                        --chart-x: {{ page_preview.chart_x_percent }}%;
+                        --chart-y: {{ page_preview.chart_y_percent }}%;
+                        --chart-width: {{ page_preview.chart_width_percent }}%;
+                        --chart-height: {{ page_preview.chart_height_percent }}%;
+                    "
+                >
+                    <div
+                        class="preview-margin-area"
+                        style="
+                            --margin-x: {{ page_preview.margin_x_percent }}%;
+                            --margin-y: {{ page_preview.margin_y_percent }}%;
+                            --margin-width: {{ page_preview.margin_width_percent }}%;
+                            --margin-height: {{ page_preview.margin_height_percent }}%;
+                        "
+                    >
+                        <span>
+                            Page Margin Area
+                        </span>
+                    </div>
+                    
+          <div
+                        class="preview-header-area"
+                        style="
+                            --header-x: {{ page_preview.header_x_percent }}%;
+                            --header-y: {{ page_preview.header_y_percent }}%;
+                            --header-width: {{ page_preview.header_width_percent }}%;
+                            --header-height: {{ page_preview.header_height_percent }}%;
+                        "
+                    >
+                        <span>Header</span>
+                    </div>
+
+                    <div
+                        class="preview-footer-area"
+                        style="
+                            --footer-x: {{ page_preview.footer_x_percent }}%;
+                            --footer-y: {{ page_preview.footer_y_percent }}%;
+                            --footer-width: {{ page_preview.footer_width_percent }}%;
+                            --footer-height: {{ page_preview.footer_height_percent }}%;
+                        "
+                    >
+                        <span>Footer</span>
+                    </div>          
+
+                    <div class="preview-chart-area">
+                        <span>
+                            Chartable Area
+                        </span>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <aside class="layout-preview-info">
+
+                <h3>Page Preview</h3>
+
+                <p>
+                    <strong>Orientation</strong><br>
+                    {{ page_preview.orientation }}
+                </p>
+
+                <p>
+                    <strong>Page Size</strong><br>
+                    {{ page_preview.width }}
+                    ×
+                    {{ page_preview.height }}
+                    mm
+                </p>
+
+                <p>
+                    <strong>Page Side</strong><br>
+                    {{ page_preview.page_side }}
+                </p>
+
+                <p>
+                    <strong>Chartable Area</strong><br>
+                    {{ page_preview.chart_width }}
+                    ×
+                    {{ page_preview.chart_height }}
+                    mm
+                </p>
+
+                <p class="preview-note">
+                    Preview scaled to fit the available
+                    browser window.
+                </p>
+
+            </aside>
+
+        </div>
+
+        {% else %}
+
+        <p>
+            No page preview is available.
+        </p>
+
+        {% endif %}
+
+    </div>
+    <div
+        id="tree-pdf-panel"
+        class="tree-workspace-panel"
+    >
+
+        {% if current_project %}
+
+        <h3>PDF Preview</h3>
+
+        {% if pdf_preview_available %}
+
+        <form
+            method="post"
+            action="/trees/generate-pdf-preview"
+        >
+            <button type="submit">
+                Refresh PDF Preview
+            </button>
+        </form>
+
+        <iframe
+            src="/trees/pdf-preview"
+            title="Family Book Layout PDF Preview"
+            style="
+                width: 100%;
+                height: 80vh;
+                border: none;
+            "
+        ></iframe>
+
+        {% else %}
+
+        <p>
+            No PDF preview has been generated yet.
+        </p>
+
+        <form
+            method="post"
+            action="/trees/generate-pdf-preview"
+        >
+            <button type="submit">
+                Generate PDF Preview
+            </button>
+        </form>
+
+        {% endif %}
+
+        {% else %}
+
+        <p>
+            No project is currently open.
+        </p>
+
+        {% endif %}
+
+    </div>
+</div>
+
+
+<script>
+
+const treeTabs = document.querySelectorAll(
+    ".tree-tab"
+);
+
+const analysisPanel = document.getElementById(
+    "tree-analysis-panel"
+);
+
+const pdfPanel = document.getElementById(
+    "tree-pdf-panel"
+);
+
+const layoutPanel = document.getElementById(
+    "tree-layout-panel"
+);
+
+treeTabs.forEach(
+    function (tab) {
+
+        tab.addEventListener(
+            "click",
+            function () {
+
+                treeTabs.forEach(
+                    function (item) {
+                        item.classList.remove(
+                            "active"
+                        );
+                    }
+                );
+
+                tab.classList.add(
+                    "active"
+                );
+
+                analysisPanel.classList.remove(
+                    "active"
+                );
+
+                layoutPanel.classList.remove(
+                    "active"
+                );
+
+                pdfPanel.classList.remove(
+                    "active"
+                );
+
+                if (
+                    tab.dataset.treeTab
+                    === "layout"
+                ) {
+
+                    layoutPanel.classList.add(
+                        "active"
+                    );
+
+                } else if (
+                    tab.dataset.treeTab
+                    === "pdf"
+                ) {
+
+                    pdfPanel.classList.add(
+                        "active"
+                    );
+
+                } else {
+
+                    analysisPanel.classList.add(
+                        "active"
+                    );
+
+                }
+
+            }
+        );
+
+    }
+);
+const requestedTab = new URLSearchParams(
+    window.location.search
+).get(
+    "tab"
+);
+
+if (
+    requestedTab === "pdf"
+) {
+
+    const pdfTab = document.querySelector(
+        '[data-tree-tab="pdf"]'
+    );
+
+    if (pdfTab) {
+        pdfTab.click();
+    }
+
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,2 @@
+# the development of schema version is not addressed till at late  stages of the project
+the application  can have database upgrades as the app develops in the long term. to manage database changes and and versionning, the schema needs a table to track.

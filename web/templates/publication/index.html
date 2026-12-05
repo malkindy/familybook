@@ -1,0 +1,775 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="workspace">
+
+    <h1>Publication</h1>
+
+    {% if current_project %}
+
+        <p>
+            Current Project:
+            <strong>{{ current_project }}</strong>
+        </p>
+                <div class="publication-tabs">
+
+            <button
+                type="button"
+                class="publication-tab active"
+                data-tab="publications"
+            >
+                Publications
+            </button>
+
+            <button
+                type="button"
+                class="publication-tab"
+                data-tab="content"
+            >
+                Content
+            </button>
+
+            <button
+                type="button"
+                class="publication-tab"
+                data-tab="production"
+            >
+                Production
+            </button>
+
+            <button
+                type="button"
+                class="publication-tab"
+                data-tab="pdf"
+            >
+                PDF
+            </button>
+
+        </div>
+
+        {% if selected_publication %}
+            <p class="workspace-section">
+                <strong>Active Publication: {{ selected_publication.publication_id }}</strong>
+                — Production Profile:
+                {{ installed_profile_lookup.get(
+                    selected_publication.production_profile_id,
+                    selected_publication.production_profile_id
+                ) }}
+                <a href="/publication/?tab=publications">Change publication</a>
+            </p>
+        {% endif %}
+
+        <div
+            id="publication-production-panel"
+            class="workspace-section publication-workspace-panel"
+        >
+
+            <section aria-labelledby="latest-compliance-heading" style="margin-bottom:2rem;">
+                <h2 id="latest-compliance-heading">Latest Registered PDF — Technical Compliance</h2>
+                {% if not selected_publication %}
+                    <p>Select a publication to view its technical compliance.</p>
+                    <a href="/publication/?tab=publications">Select publication</a>
+                {% elif not latest_artifact %}
+                    <p>No registered PDF for this publication.</p>
+                {% else %}
+                    {% if print_readiness %}
+                        <section aria-labelledby="print-readiness-heading" style="margin-bottom:1rem;">
+                            <h3 id="print-readiness-heading">Overall Print Readiness</h3>
+                            {% set readiness_color = '#166534' if print_readiness.status == 'READY' else '#991b1b' if print_readiness.status == 'NOT_READY' else '#374151' %}
+                            <p><strong style="color:{{ readiness_color }}; font-size:1.4rem;">{{ print_readiness.status|replace('_', ' ') }}</strong></p>
+                            {% if print_readiness.reasons %}
+                                <ul>
+                                    {% for reason in print_readiness.reasons %}
+                                        <li>{{ reason }}</li>
+                                    {% endfor %}
+                                </ul>
+                            {% endif %}
+                            <p><small>Technical readiness only, not formal print approval. Independent evidence and coverage verification remain pending.</small></p>
+                        </section>
+                    {% endif %}
+                    <p><strong>Artifact #{{ latest_artifact.production_artifact_id }}</strong> — {{ latest_artifact.artifact_purpose }}</p>
+                    <p style="overflow-wrap:anywhere;">{{ latest_artifact.filename }}</p>
+                    <p>Generated (UTC): {{ latest_artifact.generated_at }}</p>
+                    <form method="post" action="/publication/production/evaluate-artifact">
+                        <input type="hidden" name="production_artifact_id" value="{{ latest_artifact.production_artifact_id }}">
+                        <button type="submit">Run Technical Evaluation</button>
+                    </form>
+                    {% if latest_evaluation %}
+                        <p><strong>Recorded result: {{ latest_evaluation.evaluation_result }}</strong> — Evaluation #{{ latest_evaluation.production_evaluation_id }}</p>
+                        <p>Evaluated (UTC): {{ latest_evaluation.evaluated_at }}</p>
+                        <p>Requirements: {{ latest_evaluation.requirements_reference }}</p>
+                        <p>Findings: {{ latest_evaluation.findings|length }}</p>
+                        {% set findings = latest_evaluation.findings %}
+                        {% set passed = findings|selectattr('evaluation_result', 'equalto', 'PASS')|list|length %}
+                        {% set failed = findings|selectattr('evaluation_result', 'equalto', 'FAIL')|list|length %}
+                        {% set pending = findings|selectattr('evaluation_result', 'equalto', 'NOT_EVALUATED')|list|length %}
+                        {% set other = findings|length - passed - failed - pending %}
+                        <h3>Individual Technical Requirements</h3>
+                        <p style="display:flex; flex-wrap:wrap; gap:1rem;">
+                            <strong style="color:#166534; background:#dcfce7; padding:.5rem;">PASS: {{ passed }}</strong>
+                            <strong style="color:#991b1b; background:#fee2e2; padding:.5rem;">FAIL: {{ failed }}</strong>
+                            <strong style="color:#374151; background:#e5e7eb; padding:.5rem;">NOT EVALUATED: {{ pending }}</strong>
+                            {% if other %}<strong>Other: {{ other }}</strong>{% endif %}
+                        </p>
+                        {% if findings %}
+                            <div style="overflow-x:auto;">
+                                <table style="width:100%;">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Requirement</th>
+                                            <th scope="col">Result</th>
+                                            <th scope="col">Severity / impact</th>
+                                            <th scope="col">Details / evidence</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for finding in findings|sort(attribute='is_blocking', reverse=true) %}
+                                            <tr>
+                                                <th scope="row" style="text-align:left; overflow-wrap:anywhere;">{{ finding.requirement_code|replace('_', ' ')|title }}</th>
+                                                <td>
+                                                    {% if finding.evaluation_result == 'PASS' %}
+                                                        <strong style="color:#166534; background:#dcfce7; padding:.2rem;">PASS</strong>
+                                                    {% elif finding.evaluation_result == 'FAIL' %}
+                                                        <strong style="color:#991b1b; background:#fee2e2; padding:.2rem;">FAIL</strong>
+                                                    {% else %}
+                                                        <strong style="color:#374151; background:#e5e7eb; padding:.2rem;">{{ finding.evaluation_result|replace('_', ' ') }}</strong>
+                                                    {% endif %}
+                                                </td>
+                                                <td>{{ finding.severity }}; {% if finding.is_blocking %}<strong>Blocking</strong>{% else %}Non-blocking{% endif %}</td>
+                                                <td style="overflow-wrap:anywhere;">{{ finding.message }}<div><small>Source: {{ finding.evidence_provenance }}</small></div></td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        {% else %}
+                            <p>No individual findings recorded. This does not establish compliance.</p>
+                        {% endif %}
+                    {% else %}
+                        <p><strong>Not yet evaluated.</strong> No results from older PDFs are substituted.</p>
+                    {% endif %}
+                    <h3>External Acrobat Preflight — Latest Registered PDF</h3>
+                    {% set runs = artifact_preflight_histories.get(latest_artifact.production_artifact_id, ()) %}
+                    {% if runs %}
+                        {% set run = runs|sort(attribute='production_preflight_run_id', reverse=true)|first %}
+                        <p><strong>Recorded run #{{ run.production_preflight_run_id }} — {{ run.execution_status }}</strong></p>
+                        <p>Result: {{ run.preflight_result }}</p>
+                        <p>Provider: {{ run.preflight_provider or 'Not assigned' }}{% if run.preflight_version %} ({{ run.preflight_version }}){% endif %}</p>
+                        <p>Profile: {{ run.preflight_profile_reference or 'Not assigned' }}</p>
+                        {% set profile_evidence = preflight_profile_comparisons.get(run.production_preflight_run_id) %}
+                        {% if profile_evidence %}
+                            <p>Configured profile at import: {{ profile_evidence.configured_preflight_profile or 'Not configured' }}</p>
+                            <p>Acrobat-reported profile: {{ profile_evidence.acrobat_reported_profile or 'Not reported' }}</p>
+
+                            {% if profile_evidence.profile_comparison == 'MISMATCH' %}
+                                <p role="alert"><strong>Preflight profile mismatch:</strong> configured profile differs from Acrobat-reported profile.</p>
+                            {% endif %}
+                            <p>Historical profile comparison: <strong>{{ profile_evidence.profile_comparison }}</strong></p>
+                        {% else %}
+                            <p>Historical profile comparison: unavailable (legacy or unverified attestation).</p>
+                        {% endif %}
+                        <p>Executed (UTC): {{ run.executed_at or 'Not started' }}</p>
+                        {% if run.report_reference %}
+                            <p>Report reference: {{ run.report_reference }}</p>
+                        {% endif %}
+                        <p>Identity basis: Operator confirmation only (not cryptographically proven)</p>
+                        {% set external_findings = preflight_findings.get(run.production_preflight_run_id, ()) %}
+                        {% if external_findings %}
+                            <h5>External Findings ({{ external_findings|length }})</h5>
+                            <ol>
+                                {% for finding in external_findings %}
+                                    <li><strong>{{ finding.severity }}</strong>: {{ finding.original_message }}
+                                        {% if finding.affected_pages %}(Pages: {{ finding.affected_pages }}){% endif %}
+                                    </li>
+                                {% endfor %}
+                            </ol>
+                        {% else %}
+                            <p>No individual external findings recorded.</p>
+                        {% endif %}
+                        {% if run.report_checksum %}
+                            <p>Report SHA-256: <code>{{ run.report_checksum }}</code></p>
+                        {% endif %}
+                    {% else %}
+                        <p><strong>No external preflight evidence.</strong> No report from an older PDF is substituted.</p>
+                    {% endif %}
+                    <p><small>External results are retained evidence, not print approval. Import reports through this artifact's history below.</small></p>
+                    <p><small>This view shows retained evaluation records, not current print approval or proof that the production profile is unchanged.</small></p>
+                    <a href="#production-artifact-{{ latest_artifact.production_artifact_id }}">View artifact history</a>
+                {% endif %}
+            </section>
+
+            <section aria-labelledby="registered-artifacts-heading" style="margin-bottom: 2rem;">
+                <h2 id="registered-artifacts-heading">Registered Artifacts</h2>
+                <p>Retained PDF copies registered for traceability. Generating a PDF does not automatically register it.</p>
+            {% if registered_artifacts %}
+                <table style="width:100%; table-layout:fixed;">
+                    <thead>
+                        <tr>
+                            <th scope="col" style="width:15%;">Artifact</th>
+                            <th scope="col" style="width:17%;">Publication</th>
+                            <th scope="col" style="width:23%;">Purpose</th>
+                            <th scope="col" style="width:25%;">Generated (UTC)</th>
+                            <th scope="col" style="width:20%;">Details</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for artifact in registered_artifacts %}
+                            <tr>
+                                <td>#{{ artifact.production_artifact_id }}</td>
+                                <td>{{ artifact.publication_id }}</td>
+                                <td>{{ artifact.artifact_purpose }}</td>
+                                <td style="overflow-wrap:anywhere;">{{ artifact.generated_at }}</td>
+                                <td>
+                                    <a href="#production-artifact-{{ artifact.production_artifact_id }}">View details</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                <h3>Artifact Details</h3>
+                {% for artifact in registered_artifacts %}
+                    <details id="production-artifact-{{ artifact.production_artifact_id }}" style="margin:0 0 1rem; padding:0.75rem; border:1px solid #d9d9d9; border-radius:6px;">
+                        <summary style="cursor:pointer;"><strong>Artifact #{{ artifact.production_artifact_id }}</strong> — {{ artifact.artifact_purpose }}</summary>
+                        <dl style="overflow-wrap:anywhere;">
+                            <dt><strong>Filename</strong></dt><dd>{{ artifact.filename }}</dd>
+                            <dt><strong>Renderer</strong></dt><dd>{{ artifact.renderer_name }} {{ artifact.renderer_version }}</dd>
+                            <dt><strong>Size (bytes)</strong></dt><dd>{{ artifact.file_size_bytes }}</dd>
+                        </dl>
+                        <h4>Evaluation History</h4>
+                        <form method="post" action="/publication/production/evaluate-artifact">
+                            <input type="hidden" name="production_artifact_id" value="{{ artifact.production_artifact_id }}">
+                            <p>Evaluate this retained PDF against its publication's current production profile. This does not establish print approval.</p>
+                            <button type="submit">Run Technical Evaluation</button>
+                        </form>
+                        {% set evaluations = artifact_evaluation_histories.get(artifact.production_artifact_id, ()) %}
+                        {% if evaluations %}
+                            {% for evaluation in evaluations %}
+                                <details style="margin-bottom:0.75rem;">
+                                    <summary>Evaluation #{{ evaluation.production_evaluation_id }} — {{ evaluation.evaluation_result }}</summary>
+                                    <p>Evaluated: {{ evaluation.evaluated_at }} (UTC)</p>
+                                    <p>Evaluator: {{ evaluation.evaluator_name }} ({{ evaluation.evaluator_version }})</p>
+                                    <p>Requirements: {{ evaluation.requirements_reference }}</p>
+                                    {% if evaluation.evidence_reference %}
+                                        <p>Evidence: {{ evaluation.evidence_reference }}</p>
+                                    {% endif %}
+                                    {% if evaluation.findings %}
+                                        <ul>
+                                            {% for finding in evaluation.findings %}
+                                                <li>
+                                                    <strong>{{ finding.requirement_code }}: {{ finding.evaluation_result }}</strong>
+                                                    ({{ finding.severity }}; {% if finding.is_blocking %}blocking{% else %}non-blocking{% endif %})
+                                                    — {{ finding.message }}
+                                                    <small>Source: {{ finding.evidence_provenance }}</small>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                    {% else %}
+                                        <p>No individual findings recorded.</p>
+                                    {% endif %}
+                                </details>
+                            {% endfor %}
+                        {% else %}
+                            <p>Not yet evaluated</p>
+                        {% endif %}
+                        <h4>Import Acrobat Preflight Report</h4>
+                        <form method="post" action="/publication/production/import-acrobat-report" enctype="multipart/form-data">
+                            <input type="hidden" name="production_artifact_id" value="{{ artifact.production_artifact_id }}">
+                            <input type="hidden" name="submission_token" value="{{ acrobat_submission_token() }}">
+                            <label>Acrobat PDF report
+                                <input type="file" name="report_pdf" accept="application/pdf,.pdf" required>
+                            </label>
+                            <label style="display:block; margin:0.6rem 0;">
+                                <input type="checkbox" name="operator_confirmed" value="yes" required>
+                                I confirm this Acrobat report was generated from registered artifact #{{ artifact.production_artifact_id }} ({{ artifact.filename }}).
+                            </label>
+                            <label style="display:block; margin:0.6rem 0;">
+                                <input type="checkbox" name="known_wrong_document" value="yes">
+                                I know this report belongs to a different PDF (reject this import).
+                            </label>
+                            <p><small>Registered PDF filename: <strong>{{ artifact.filename }}</strong>. If Acrobat reports a different document name, the import will show both names and require a new submission with the additional confirmation and explanation below.</small></p>
+                            <label style="display:block; margin:0.6rem 0;">
+                                <input type="checkbox" name="filename_difference_confirmed" value="yes">
+                                I explicitly confirm the Acrobat-reported document name differs from the registered PDF filename, but the report belongs to this PDF.
+                            </label>
+                            <label style="display:block; margin:0.6rem 0;">
+                                Explanation for filename difference (required when names differ)
+                                <textarea name="filename_difference_explanation" rows="2" maxlength="2000" placeholder="Explain why the filenames differ"></textarea>
+                            </label>
+                            <p><small>Operator confirmation is not cryptographic identity proof. Import does not approve production compliance.</small></p>
+                            <button type="submit">Import Acrobat Report</button>
+                        </form>
+                        <h4>External Preflight History</h4>
+                        {% set runs = artifact_preflight_histories.get(artifact.production_artifact_id, ()) %}
+                        {% if runs %}
+                            {% for run in runs %}
+                                <details style="margin-bottom:0.75rem;">
+                                    <summary>Run #{{ run.production_preflight_run_id }} — {{ run.execution_status }}</summary>
+                                    <p>Result: {{ run.preflight_result }}</p>
+                                    <p>Provider: {{ run.preflight_provider or 'Not assigned' }}{% if run.preflight_version %} ({{ run.preflight_version }}){% endif %}</p>
+                                    <p>Profile: {{ run.preflight_profile_reference or 'Not assigned' }}</p>
+                                    {% set profile_evidence = preflight_profile_comparisons.get(run.production_preflight_run_id) %}
+                                    {% if profile_evidence %}
+                                        <p>Configured profile at import: {{ profile_evidence.configured_preflight_profile or 'Not configured' }}</p>
+                                        <p>Acrobat-reported profile: {{ profile_evidence.acrobat_reported_profile or 'Not reported' }}</p>
+
+                                        {% if profile_evidence.profile_comparison == 'MISMATCH' %}
+                                            <p role="alert"><strong>Preflight profile mismatch:</strong> configured profile differs from Acrobat-reported profile.</p>
+                                        {% endif %}
+                                        <p>Historical profile comparison: <strong>{{ profile_evidence.profile_comparison }}</strong></p>
+                                    {% else %}
+                                        <p>Historical profile comparison: unavailable (legacy or unverified attestation).</p>
+                                    {% endif %}
+                                    <p>Executed (UTC): {{ run.executed_at or 'Not started' }}</p>
+                                    {% if run.report_reference %}
+                                        <p>Report reference: {{ run.report_reference }}</p>
+                                    {% endif %}
+                                    <p>Identity basis: Operator confirmation only (not cryptographically proven)</p>
+                                    {% set external_findings = preflight_findings.get(run.production_preflight_run_id, ()) %}
+                                    {% if external_findings %}
+                                        <h5>External Findings ({{ external_findings|length }})</h5>
+                                        <ol>
+                                            {% for finding in external_findings %}
+                                                <li><strong>{{ finding.severity }}</strong>: {{ finding.original_message }}
+                                                    {% if finding.affected_pages %}(Pages: {{ finding.affected_pages }}){% endif %}
+                                                </li>
+                                            {% endfor %}
+                                        </ol>
+                                    {% else %}
+                                        <p>No individual external findings recorded.</p>
+                                    {% endif %}
+                                    {% if run.report_checksum %}
+                                        <p>Report SHA-256: <code>{{ run.report_checksum }}</code></p>
+                                    {% endif %}
+                                </details>
+                            {% endfor %}
+                        {% else %}
+                            <p>No preflight runs</p>
+                        {% endif %}
+                    </details>
+                {% endfor %}
+            {% else %}
+                <p>No registered Production Artifacts yet.</p>
+            {% endif %}
+
+            </section>
+
+            <section aria-labelledby="production-profiles-heading">
+                <h2 id="production-profiles-heading">Production Profile Management</h2>
+                <p>Manage the technical production settings available when creating publications. This does not change existing registered artifacts.</p>
+            {% if installed_profiles %}
+
+                <h3>Installed Profiles</h3>
+
+                <ul>
+
+                    {% for profile in installed_profiles %}
+
+                        <li>
+
+                            <strong>
+                                {{ profile.name }}
+                            </strong>
+
+                            {% if profile.printer_name %}
+
+                                —
+                                {{ profile.printer_name }}
+
+                            {% endif %}
+
+                        </li>
+
+                    {% endfor %}
+
+                </ul>
+
+            {% endif %}
+            {% if production_resources %}
+
+                <h3>Available Profile Resources</h3>
+                <ul>
+
+{% for resource in production_resources %}
+
+    <li style="margin-bottom: 1rem;">
+
+        Available resource:
+        <strong>{{ resource.stem }}</strong>
+
+        <form
+            method="post"
+            action="/publication/production/install"
+            style="display: inline-flex; align-items: center; gap: 0.5rem; margin-left: 0.5rem;"
+        >
+
+            <input
+                type="hidden"
+                name="resource_name"
+                value="{{ resource.stem }}"
+            >
+
+            {% if production_resource_names[resource.stem] in installed_profile_names %}
+
+                <button type="submit">
+                    Update
+                </button>
+
+            {% else %}
+
+                <button type="submit">
+                    Install
+                </button>
+
+            {% endif %}
+
+        </form>
+
+    </li>
+
+{% endfor %}
+
+                </ul>
+
+            {% else %}
+
+                <p>
+                    No controlled Production Profile
+                    resources are available.
+                </p>
+
+            {% endif %}
+
+            </section>
+
+        </div>
+
+        <div
+            id="publication-publications-panel"
+            class="workspace-section publication-workspace-panel active"
+        >
+
+            <h2>Publications</h2>
+            {% if installed_profiles %}
+
+                <form
+                    method="post"
+                    action="/publication/create"
+                >
+
+                    <label for="production_profile_id">
+                        Production Profile
+                    </label>
+
+                    <select
+                        id="production_profile_id"
+                        name="production_profile_id"
+                        required
+                    >
+
+                        {% for profile in installed_profiles %}
+
+                            <option
+                                value="{{ profile.production_profile_id }}"
+                            >
+                                {{ profile.name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <button type="submit">
+                        Create Publication
+                    </button>
+
+                </form>
+
+            {% endif %}
+            {% if publications %}
+
+                <table class="workspace-table">
+
+                    <thead>
+                        <tr>
+                            <th>Publication</th>
+                            <th>Production Profile</th>
+                            <th>Updated</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in publications %}
+
+                            <tr>
+                                <td>
+                                    {{ item.publication_id }}
+                                </td>
+
+                                <td>
+                                    {{ installed_profile_lookup.get(
+                                    item.production_profile_id,
+                                    item.production_profile_id
+                                    ) }}
+                                </td>
+
+                                <td>
+                                    {{ item.updated_at | oman_datetime }}
+                                </td>
+                                <td>
+                                    <a href="/publication/?publication_id={{ item.publication_id }}&amp;tab=content">Open Publication</a>
+                                </td>
+                            </tr>
+                            <tr>
+
+                                <td colspan="4">
+                                </td>
+
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            {% else %}
+
+                <p>
+                    Open a publication from the Publications tab to continue.
+                </p>
+
+            {% endif %}
+
+        </div>
+        <div
+            id="publication-content-panel"
+            class="workspace-section publication-workspace-panel"
+        >
+
+            <h2>Publication Content</h2>
+
+            {% if selected_publication %}
+
+                {% set item = selected_publication %}
+                <h3>Publication {{ item.publication_id }}</h3>
+                {% set existing = publication_contents.get(item.publication_id, ()) %}
+                {% set content_values = {} %}
+                {% for content in existing %}
+                    {% if content_values.update({content.content_type: content.content_text}) %}{% endif %}
+                {% endfor %}
+                <form method="post" action="/publication/content/save-all">
+                    <input type="hidden" name="publication_id" value="{{ item.publication_id }}">
+                    {% for content_type, label in [
+                        ('TITLE', 'Title'),
+                        ('SUBTITLE', 'Subtitle'),
+                        ('INTRODUCTION', 'Introduction'),
+                        ('ACKNOWLEDGEMENTS', 'Acknowledgements'),
+                        ('DEDICATION', 'Dedication'),
+                        ('EXPLANATORY_TEXT', 'Explanatory Text'),
+                        ('BACK_COVER_TEXT', 'Back Cover Text'),
+                        ('REFERENCES', 'References')
+                    ] %}
+                        <div style="margin-bottom: 1.25rem;">
+                            <label for="content-{{ content_type }}" style="display:block; font-weight:600; margin-bottom:0.4rem;">
+                                {{ label }}
+                            </label>
+                            {% if content_type in ('TITLE', 'SUBTITLE') %}
+                                <input type="text"
+                                       id="content-{{ content_type }}"
+                                       name="content_{{ content_type }}"
+                                       value="{{ content_values.get(content_type, '') }}"
+                                       dir="rtl"
+                                       style="width:100%;box-sizing:border-box;text-align:right;">
+                            {% else %}
+                                <textarea id="content-{{ content_type }}"
+                                          name="content_{{ content_type }}"
+                                          rows="{{ 7 if content_type in ('INTRODUCTION', 'EXPLANATORY_TEXT', 'REFERENCES') else 4 }}"
+                                          dir="rtl"
+                                          style="width:100%;box-sizing:border-box;text-align:right;resize:vertical;">{{ content_values.get(content_type, '') }}</textarea>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    <button type="submit">Save All Changes</button>
+                </form>
+
+            {% else %}
+
+                <p>
+                    Open a publication from the Publications tab to continue.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+        <div
+            id="publication-pdf-panel"
+            class="workspace-section publication-workspace-panel"
+        >
+
+            <h2>Publication PDF</h2>
+
+            {% if selected_publication %}
+
+                {% for item in [selected_publication] %}
+
+                    <h3>Publication {{ item.publication_id }}</h3>
+                    <p>
+                        Follow these steps to generate, inspect, and optionally
+                        retain a Production Artifact. Registration is never automatic.
+                    </p>
+
+                    <section aria-labelledby="pdf-generate-heading">
+                        <h4 id="pdf-generate-heading">1. Generate PDF</h4>
+                        <p>
+                            Generate the current publication PDF. This updates the
+                            working PDF but does not register an artifact.
+                        </p>
+                        <form method="post" action="/publication/render">
+                            <input type="hidden" name="publication_id" value="{{ item.publication_id }}">
+                            <button type="submit">Generate PDF</button>
+                        </form>
+                    </section>
+
+                    <section aria-labelledby="pdf-review-heading">
+                        <h4 id="pdf-review-heading">2. Review PDF</h4>
+                        <p>
+                            Open the latest generated PDF and review it before
+                            deciding whether to retain a copy.
+                        </p>
+                        <a href="/publication/pdf/{{ item.publication_id }}" target="_blank" rel="noopener">
+                            View Generated PDF
+                        </a>
+                    </section>
+
+                    <section aria-labelledby="pdf-register-heading">
+                        <h4 id="pdf-register-heading">3. Register Artifact (optional)</h4>
+                        <p>
+                            Retain an immutable copy of the generated PDF and record
+                            its Production metadata. Choose the intended purpose.
+                        </p>
+                        <form method="post" action="/publication/register-artifact">
+                            <input type="hidden" name="publication_id" value="{{ item.publication_id }}">
+                            <label for="artifact-purpose-{{ item.publication_id }}">Artifact purpose</label>
+                            <select id="artifact-purpose-{{ item.publication_id }}" name="artifact_purpose">
+                                <option value="PREVIEW">Preview</option>
+                                <option value="DEVELOPMENT">Development</option>
+                                <option value="FINAL">Final</option>
+                            </select>
+                            <button type="submit">Register Artifact</button>
+                        </form>
+                        <p>
+                            Registered artifacts can be reviewed in the Production tab.
+                        </p>
+                    </section>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>
+                    No Publications are currently
+                    available in this project.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    {% else %}
+
+        <div class="workspace-section">
+
+            <p>
+                Open a project before working
+                with Publication.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<script>
+
+const publicationTabs = document.querySelectorAll(
+    ".publication-tab"
+);
+
+const publicationPanels = document.querySelectorAll(
+    ".publication-workspace-panel"
+);
+
+const publicationParameters = new URLSearchParams(
+    window.location.search
+);
+
+const publicationRequestedTab = (
+    publicationParameters.get("tab")
+    || "publications"
+);
+
+publicationTabs.forEach(
+    function (tab) {
+
+        tab.addEventListener(
+            "click",
+            function () {
+
+                publicationTabs.forEach(
+                    function (item) {
+                        item.classList.remove(
+                            "active"
+                        );
+                    }
+                );
+
+                publicationPanels.forEach(
+                    function (panel) {
+                        panel.classList.remove(
+                            "active"
+                        );
+                    }
+                );
+
+                tab.classList.add(
+                    "active"
+                );
+
+                const panel = document.getElementById(
+                    "publication-"
+                    + tab.dataset.tab
+                    + "-panel"
+                );
+
+                if (panel) {
+                    panel.classList.add(
+                        "active"
+                    );
+                }
+
+            }
+        );
+
+    }
+);
+
+publicationTabs.forEach(
+    function (tab) {
+
+        if (
+            tab.dataset.tab
+            === publicationRequestedTab
+        ) {
+            tab.click();
+        }
+
+    }
+);
+
+</script>
+
+{% endblock %}

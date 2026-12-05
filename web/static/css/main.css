@@ -1,0 +1,525 @@
+body {
+
+    font-family: Arial, Helvetica, sans-serif;
+
+    background: #f5f2eb;
+
+    color: #333333;
+
+    max-width: 1100px;
+
+    margin: 40px auto;
+
+    padding: 0 20px;
+
+    line-height: 1.6;
+
+}
+
+header {
+
+    background: #556b5d;
+
+    color: white;
+
+    padding: 20px 30px;
+
+    border-radius: 8px;
+
+}
+
+nav {
+
+    margin-top: 15px;
+
+}
+
+nav a {
+
+    color: white;
+
+    text-decoration: none;
+
+    font-weight: bold;
+
+    margin-right: 20px;
+
+}
+
+nav a:hover {
+
+    text-decoration: underline;
+
+}
+
+footer {
+
+    margin-top: 25px;
+
+    color: #666;
+
+    text-align: center;
+
+    font-size: 0.9em;
+
+}
+
+button {
+
+    padding: 8px 16px;
+
+    border: 1px solid #2d6cdf;
+
+    border-radius: 4px;
+
+    background: #2d6cdf;
+
+    color: white;
+
+    cursor: pointer;
+
+    font-size: 14px;
+
+}
+
+button:hover {
+
+    background: #1f57b8;
+
+}
+
+button:disabled {
+
+    opacity: 0.5;
+
+    cursor: default;
+
+}
+
+.messages {
+
+    margin-bottom: 20px;
+
+}
+
+.message {
+
+    padding: 12px;
+
+    margin-bottom: 10px;
+
+    border-radius: 4px;
+
+}
+
+.message.success {
+
+    background: #eaf7ea;
+
+    border: 1px solid #8bc48b;
+
+}
+
+.message.error {
+
+    background: #fdeaea;
+
+    border: 1px solid #d96b6b;
+
+}
+
+.import-summary {
+
+    white-space: pre-line;
+
+}
+
+main {
+
+    background: white;
+
+    padding: 30px;
+
+    margin-top: 20px;
+
+    border-radius: 8px;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+}
+
+h1 {
+
+    margin: 0;
+
+}
+
+h2 {
+
+    color: #556b5d;
+
+    border-bottom: 1px solid #dddddd;
+
+    padding-bottom: 8px;
+
+}
+
+.theme-properties {
+
+    max-height: 420px;
+
+    overflow-y: auto;
+
+    border: 1px solid #ccc;
+
+    padding: 0.5rem;
+
+}
+
+.theme-properties table {
+
+    width: 100%;
+
+    border-collapse: collapse;
+
+}
+
+.theme-properties th,
+.theme-properties td {
+
+    padding: 0.4rem 0.6rem;
+
+    text-align: left;
+
+    border-bottom: 1px solid #e5e5e5;
+
+}
+
+.theme-properties thead th {
+
+    position: sticky;
+
+    top: 0;
+
+    background: white;
+
+}
+
+
+/* =========================================================
+   Tree Workspace
+   ========================================================= */
+
+.tree-workspace-header h2 {
+
+    margin-bottom: 8px;
+
+}
+
+.tree-workspace-tabs {
+
+    display: flex;
+
+    gap: 8px;
+
+    margin-top: 18px;
+
+    border-bottom: 1px solid #d8d8d8;
+
+}
+
+.tree-tab {
+
+    background: transparent;
+
+    color: #556b5d;
+
+    border: none;
+
+    border-bottom: 3px solid transparent;
+
+    border-radius: 0;
+
+    padding: 10px 18px;
+
+    font-weight: bold;
+
+}
+
+.tree-tab:hover {
+
+    background: #f3f5f3;
+
+}
+
+.tree-tab.active {
+
+    color: #2d6cdf;
+
+    border-bottom-color: #2d6cdf;
+
+    background: transparent;
+
+}
+
+.tree-workspace-panel {
+
+    display: none;
+
+}
+
+.tree-workspace-panel.active {
+
+    display: block;
+
+}
+
+.publication-workspace-panel {
+    display: none;
+}
+
+.publication-workspace-panel.active {
+    display: block;
+}
+
+/* =========================================================
+   Layout Preview
+   ========================================================= */
+
+.layout-preview-workspace {
+
+    height: calc(100vh - 300px);
+
+    min-height: 430px;
+
+    display: grid;
+
+    grid-template-columns:
+        minmax(0, 1fr)
+        230px;
+
+    gap: 24px;
+
+    margin-top: 20px;
+
+}
+
+.layout-preview-stage {
+
+    min-width: 0;
+
+    min-height: 0;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    overflow: hidden;
+
+    background: #ececec;
+
+    border: 1px solid #dddddd;
+
+    border-radius: 6px;
+
+    padding: 20px;
+
+}
+
+.publication-page-preview {
+
+    position: relative;
+
+    aspect-ratio:
+        var(--page-width)
+        /
+        var(--page-height);
+
+    height: min(
+        100%,
+        calc(100vh - 250px)
+    );
+
+    width: auto;
+
+    max-height: 100%;
+
+    background: white;
+
+    border: 1px solid #888888;
+
+    box-shadow:
+        0 4px 14px
+        rgba(0, 0, 0, 0.18);
+
+}
+
+.preview-chart-area {
+
+    position: absolute;
+
+    left: var(--chart-x);
+
+    top: var(--chart-y);
+
+    width: var(--chart-width);
+
+    height: var(--chart-height);
+
+    box-sizing: border-box;
+
+    border: 2px dashed #556b5d;
+
+    background:
+        rgba(85, 107, 93, 0.06);
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    color: #556b5d;
+
+    font-weight: bold;
+
+}
+
+.layout-preview-info {
+
+    overflow-y: auto;
+
+    padding: 16px;
+
+    border-left: 1px solid #dddddd;
+
+}
+
+.layout-preview-info h3 {
+
+    margin-top: 0;
+
+}
+
+.layout-preview-info p {
+
+    margin-bottom: 16px;
+
+}
+
+.preview-note {
+
+    color: #777777;
+
+    font-size: 0.9em;
+
+}
+
+
+/* =========================================================
+   Wide Tree Workspace Main Area
+   ========================================================= */
+
+main.tree-main {
+
+    width: calc(100vw - 40px);
+
+    max-width: none;
+
+    box-sizing: border-box;
+
+    margin-left: 50%;
+
+    transform: translateX(-50%);
+
+}
+
+.preview-margin-area {
+
+    position: absolute;
+
+    left: var(--margin-x);
+
+    top: var(--margin-y);
+
+    width: var(--margin-width);
+
+    height: var(--margin-height);
+
+    box-sizing: border-box;
+
+    border: 2px solid #b98b3f;
+
+    background: transparent;
+
+    display: flex;
+
+    align-items: flex-start;
+
+    justify-content: flex-start;
+
+    padding: 6px;
+
+    color: #8a642a;
+
+    font-size: 0.85em;
+
+}
+
+.preview-header-area {
+
+    position: absolute;
+
+    left: var(--header-x);
+    top: var(--header-y);
+
+    width: var(--header-width);
+    height: var(--header-height);
+
+    box-sizing: border-box;
+
+    border: 1px solid #6c8ebf;
+
+    background:
+        rgba(108, 142, 191, 0.08);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    color: #4f6f98;
+
+    font-size: 0.8em;
+
+}
+
+.preview-footer-area {
+
+    position: absolute;
+
+    left: var(--footer-x);
+    top: var(--footer-y);
+
+    width: var(--footer-width);
+    height: var(--footer-height);
+
+    box-sizing: border-box;
+
+    border: 1px solid #8e6cbf;
+
+    background:
+        rgba(142, 108, 191, 0.08);
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    color: #6f4f98;
+
+    font-size: 0.8em;
+
+}

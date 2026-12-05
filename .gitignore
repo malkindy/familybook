@@ -1,0 +1,74 @@
+# Python bytecode and caches
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Test and tool caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Packaging and build artifacts
+build/
+dist/
+*.egg-info/
+
+# Environment and local configuration
+.env
+.env.*
+
+# Runtime databases
+*.db
+*.sqlite
+*.sqlite3
+*.fbk
+*.fbk-*
+
+# Editor and operating system files
+.vscode/
+.idea/
+.DS_Store
+
+# Genealogy data
+*.ged
+*.gedcom
+
+# Project runtime directory
+/projects/*
+
+# Approved synthetic demonstration dataset
+!/projects/example.ged
+
+# Generated verification output
+/verification/output/
+
+# Generated publications and reports
+*.pdf
+
+# Controlled ICC resources
+*.icc
+*.icm
+
+# Temporary runtime artifacts
+/temp/
+*.zip
+*.patch
+
+# Local implementation notes
+/Docs/Implementation-Notes.md
+
+# Private runtime directories
+/genealogy/
+/publications/
+
+# Database sidecar files
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+
+# Private credentials
+*.pem
+*.key

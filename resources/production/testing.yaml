@@ -1,0 +1,24 @@
+profile:
+  name: Testing Production Profile
+  description: Controlled Production Profile for Family Book verification.
+  printer_name: Testing Printer
+
+properties:
+  PDF_STANDARD: PDF/X-4
+  ICC_PROFILE_REFERENCE: PSOcoated_v3.icc
+  ICC_PROFILE_CHECKSUM: c30ad2c01e8f93135ec7682c535e0a81bc2d177c301e196376c5f5838b5c8e86
+  TRANSPARENCY_POLICY: PROHIBIT
+  FONT_EMBEDDING_POLICY: ALL_FONTS_EMBEDDED
+
+  FINISHED_WIDTH: 297
+  FINISHED_HEIGHT: 210
+  MIXED_ORIENTATION_ALLOWED: true
+
+  BLEED_TOP: 3
+  BLEED_RIGHT: 3
+  BLEED_BOTTOM: 3
+  BLEED_LEFT: 3
+
+  MINIMUM_IMAGE_DPI: 300
+
+  HUMAN_APPROVAL_REQUIRED: false

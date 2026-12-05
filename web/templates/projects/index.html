@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h1>Project Workspace</h1>
+
+<!-- Create Project -->
+
+<h2>Create Project</h2>
+
+<form method="post" action="/projects/create">
+
+    <label for="project_name">
+        Project Name
+    </label>
+
+    <input
+        id="project_name"
+        name="project_name"
+        type="text"
+        required
+    >
+
+    <button type="submit">
+        Create Project
+    </button>
+
+</form>
+
+<hr>
+
+<!-- Open Project -->
+
+<h2>Open Project</h2>
+
+<form method="post" action="/projects/open">
+
+    <input
+        type="text"
+        name="project_name"
+        placeholder="Project Name"
+        required
+    >
+
+    <button type="submit">
+        Open Project
+    </button>
+
+</form>
+
+<hr>
+
+<!-- Close Project -->
+
+<h2>Close Project</h2>
+
+<form method="post" action="/projects/close">
+
+    <button type="submit">
+        Close Project
+    </button>
+
+</form>
+
+{% endblock %}

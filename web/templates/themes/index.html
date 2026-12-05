@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<h3>
+    Current Theme
+    {% if current_theme_properties %}
+        ({{ current_theme_properties|length }} properties)
+    {% endif %}
+</h3>
+
+{% if current_theme_properties %}
+<div class="theme-properties">
+<table>
+    <thead>
+        <tr>
+            <th>No.</th>
+            <th>Property</th>
+            <th>Type</th>
+            <th>Active</th>
+            <th>Value</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+    {% for property in current_theme_properties %}
+
+        <tr>
+            
+            <td>{{ loop.index }}</td>
+            <td>{{ property.code }}</td>
+            <td>{{ property.data_type }}</td>
+            <td>{{ property.active }}</td>
+
+            <td>
+                {% if property.value_boolean is not none %}
+                    {{ property.value_boolean }}
+                {% elif property.value_integer is not none %}
+                    {{ property.value_integer }}
+                {% elif property.value_decimal is not none %}
+                    {{ property.value_decimal }}
+                {% elif property.value_text is not none %}
+                    {{ property.value_text }}
+                {% else %}
+                    <em>None</em>
+                {% endif %}
+            </td>
+        </tr>
+
+    {% endfor %}
+
+    </tbody>
+</table>
+</div>
+
+{% else %}
+
+<p>
+    No Theme is currently loaded.
+</p>
+
+{% endif %}
+
+<hr>
+
+<h3>Available Themes</h3>
+
+{% if theme_files %}
+
+<form method="post" action="/themes/load">
+
+    {% for theme_file in theme_files %}
+
+    <div>
+        <label>
+            <input
+                type="radio"
+                name="theme_file"
+                value="{{ theme_file }}"
+                required
+            >
+            {{ theme_file }}
+        </label>
+    </div>
+
+    {% endfor %}
+
+    <p>
+        <button type="submit">
+            Load Theme
+        </button>
+    </p>
+
+</form>
+
+{% else %}
+
+<p>No Theme Definition Files were found.</p>
+
+{% endif %}
+
+<hr>
+
+<h3>Save Current Theme As</h3>
+
+<p>
+    Save the current Theme as a reusable Theme Definition File.
+</p>
+
+<form method="post" action="/themes/save-as">
+
+    <p>
+        <label>
+            File name
+            <input
+                type="text"
+                name="file_name"
+                placeholder="my-theme"
+                required
+            >
+        </label>
+        .yaml
+    </p>
+
+    <p>
+        <label>
+            Theme name
+            <input
+                type="text"
+                name="theme_name"
+                required
+            >
+        </label>
+    </p>
+
+    <p>
+        <label>
+            Description
+            <input
+                type="text"
+                name="description"
+            >
+        </label>
+    </p>
+
+    <p>
+        <label>
+            Author
+            <input
+                type="text"
+                name="author"
+                value="Family Book"
+                required
+            >
+        </label>
+    </p>
+
+    <p>
+        <label>
+            Version
+            <input
+                type="text"
+                name="version"
+                value="1.0"
+                required
+            >
+        </label>
+    </p>
+
+    <p>
+        <button type="submit">
+            Save Theme As
+        </button>
+    </p>
+
+</form>
+
+{% endblock %}

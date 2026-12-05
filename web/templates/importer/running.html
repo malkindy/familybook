@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}
+Importing Genealogy
+{% endblock %}
+
+{% block content %}
+
+<h2>Importing Genealogy</h2>
+
+<h3 id="progress-message">
+    {{ current_message }}
+</h3>
+
+<script>
+
+window.onload = function () {
+
+    const form = document.getElementById(
+        "next-phase"
+    );
+
+    const formData = new FormData(
+        form
+    );
+
+    fetch(
+        form.action,
+        {
+            method: "POST",
+            body: formData,
+        }
+    );
+
+    setInterval(
+        function () {
+
+        fetch("/import/progress")
+            .then(response => response.json())
+            .then(data => {
+
+                document.getElementById(
+                    "progress-message"
+                ).innerText = data.message;
+
+            });
+
+        },
+    500
+);
+};
+
+</script>
+
+<form
+    id="next-phase"
+    action="{{ action }}"
+    method="post"
+>
+
+    {% if fields %}
+        {% for key, value in fields.items() %}
+        <input
+            type="hidden"
+            name="{{ key }}"
+            value="{{ value }}">
+        {% endfor %}
+    {% endif %}
+
+</form>
+
+{% endblock %}
