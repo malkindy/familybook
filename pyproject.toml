@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "familybook"
-version = "1.0.0"
+version = "1.0.1"
 description = "Family Book publication system"
 requires-python = ">=3.12"
 license = "AGPL-3.0-only"
