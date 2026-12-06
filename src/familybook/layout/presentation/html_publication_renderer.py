@@ -122,6 +122,8 @@ class HtmlPublicationRenderer:
         female_publication_number_font_weight: str,
         male_publication_number_color: str,
         female_publication_number_color: str,
+        male_publication_number_visible: bool = True,
+        female_publication_number_visible: bool = True,
     ) -> HtmlPublication:
         """
         Render the complete publication.
@@ -396,6 +398,7 @@ class HtmlPublicationRenderer:
                     rendered_family_ids=rendered_family_ids,
                     published_person_occurrences=published_person_occurrences,
                     routing_by_family_id=routing_by_family_id,
+                    number_visibility=(male_publication_number_visible, female_publication_number_visible),
                 )
         body_html = "\n".join(
             html[
@@ -1075,6 +1078,7 @@ body {
             PublishedPersonOccurrence
         ],
         routing_by_family_id: dict,
+        number_visibility: tuple[bool, bool],
     ) -> None:
         """
         Render one Chart Chunk as one physical page.
@@ -1118,6 +1122,7 @@ body {
                     ),
                     rendered_family_ids=rendered_family_ids,
                     published_person_occurrences=published_person_occurrences,
+                    number_visibility=number_visibility,
                 )
 
         html.append(
@@ -1133,6 +1138,7 @@ body {
         published_person_occurrences: list[
             PublishedPersonOccurrence
         ],
+        number_visibility: tuple[bool, bool],
     ) -> None:
         """
         Render one Family Unit.
@@ -1179,6 +1185,7 @@ body {
         self._draw_person(
             html=html,
             placement=placement.husband,
+            number_visibility=number_visibility,
             published_person_occurrences=(
                 published_person_occurrences
             ),
@@ -1187,6 +1194,7 @@ body {
         self._draw_person(
             html=html,
             placement=placement.wife,
+            number_visibility=number_visibility,
             published_person_occurrences=(
                 published_person_occurrences
             ),
@@ -1197,6 +1205,7 @@ body {
             self._draw_person(
                 html=html,
                 placement=child,
+                number_visibility=number_visibility,
                 published_person_occurrences=(
                     published_person_occurrences
                 ),
@@ -1287,6 +1296,7 @@ body {
         published_person_occurrences: list[
             PublishedPersonOccurrence
         ],
+        number_visibility: tuple[bool, bool],
     ) -> None:
         """
         Render one Person Box.
@@ -1340,13 +1350,15 @@ body {
             )
         )
 
-        html.append(
-            (
-                f'<div class="person-id">'
-                f'{escape(content.publication_id)}'
-                f'</div>'
+        if number_visibility[0 if placement.person.sex == "M" else 1]:
+
+            html.append(
+                (
+                    f'<div class="person-id">'
+                    f'{escape(content.publication_id)}'
+                    f'</div>'
+                )
             )
-        )
 
         html.append(
             (

@@ -245,7 +245,19 @@ class HtmlPublicationPresenter:
             female_life_alignment=str(
                 values["PERSON_BOX.FEMALE.LIFE_ALIGNMENT"]
             ),
-                        male_publication_number_font=str(
+            male_publication_number_visible=bool(
+                values.get(
+                    "PERSON_BOX.MALE.PUBLICATION_NUMBER_VISIBLE",
+                    values.get("PERSON_BOX.DEFAULT.PUBLICATION_NUMBER_VISIBLE", True),
+                )
+            ),
+            female_publication_number_visible=bool(
+                values.get(
+                    "PERSON_BOX.FEMALE.PUBLICATION_NUMBER_VISIBLE",
+                    values.get("PERSON_BOX.DEFAULT.PUBLICATION_NUMBER_VISIBLE", True),
+                )
+            ),
+            male_publication_number_font=str(
                 values[
                     "PERSON_BOX.MALE.PUBLICATION_NUMBER_FONT"
                 ]
